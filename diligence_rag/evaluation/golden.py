@@ -33,6 +33,20 @@ ABSENT_DETAILS = (
     ("What was {poss} employee turnover rate in fiscal year {fy}?", ("turnover",)),
     ("What did {name} report as its net promoter score for fiscal year {fy}?", ("promoter",)),
 )
+# False-premise questions: a business line the company plausibly could have but does not report in that
+# filing (exited, spun off, rumoured or a peer's line). Retrieval still finds revenue passages, so the
+# model is tempted to answer with a nearby figure. Each line is verified absent before it is used.
+FALSE_PREMISES = {
+    "AAPL": ("electric vehicle", ("electric vehicle",)), "MSFT": ("smartphone", ("smartphone", "windows phone")),
+    "NVDA": ("smartphone chip", ("smartphone",)), "AMZN": ("car rental", ("car rental",)),
+    "TSLA": ("electric aircraft", ("aircraft",)), "JPM": ("cryptocurrency exchange", ("cryptocurrency exchange",)),
+    "PFE": ("animal health", ("animal health",)), "XOM": ("solar panel", ("solar",)),
+    "WMT": ("cruise line", ("cruise",)), "KO": ("snack food", ("snack",)), "NKE": ("golf equipment", ("golf",)),
+    "DIS": ("video game publishing", ("video game publish",)), "BA": ("private jet charter", ("charter",)),
+    "CAT": ("farm equipment", ("farm equipment", "agricultural equipment")),
+    "JNJ": ("animal health", ("animal health",)),
+}
+PREMISE_TEMPLATE = "How much revenue did {name} generate from its {line} business in fiscal year {fy}?"
 NUMERIC_TEMPLATES = {
     "revenue": "What was {poss} total revenue for fiscal year {fy}?",
     "net_income": "How much net income did {name} report for fiscal year {fy}?",
@@ -133,6 +147,24 @@ def unanswerable_items(index: Index, rng: random.Random, n_absent: int = 8) -> l
     return items
 
 
+def false_premise_items(index: Index, rng: random.Random,
+                        premises: dict[str, tuple[str, tuple[str, ...]]] = FALSE_PREMISES) -> list[GoldItem]:
+    """Near-miss unanswerables: one per company, kept only if the line is absent from that filing."""
+    items: list[GoldItem] = []
+    for t in sorted(index.companies()):
+        if t not in premises or not index.years(t):
+            continue
+        line, kws = premises[t]
+        fy = rng.choice(index.years(t))
+        text = " ".join(c.text.lower() for c in index.chunks if c.ticker == t and c.fiscal_year == fy)
+        if any(k in text for k in kws):
+            continue  # the company does report it: not a false premise
+        q = PREMISE_TEMPLATE.format(name=SHORT_NAMES.get(t, t), line=line, fy=fy)
+        items.append(GoldItem(f"una-premise-{t}-{fy}", "unanswerable", q, "abstain", t, fy, origin="template",
+                              meta={"kind": "false_premise", "keywords": list(kws)}))
+    return items
+
+
 SYSTEM_QGEN = """You write evaluation questions for a due-diligence assistant over SEC 10-K filings.
 Given one passage, write ONE specific question that this passage alone fully answers.
 The question must name the company and the fiscal year, must not mention "the passage",
@@ -182,7 +214,8 @@ def build(index: Index, llm: LLM | None, n_narrative: int = 30, seed: int = 7) -
     items = numeric_items(index, filings) + unanswerable_items(index, rng)
     if llm is not None and n_narrative:
         items += narrative_items(llm, index, rng, n_narrative)
-    return items
+    # own RNG, appended last: adding this family left every earlier item unchanged
+    return items + false_premise_items(index, random.Random(seed + 1))
 
 
 def save(items: list[GoldItem], path: Path) -> None:

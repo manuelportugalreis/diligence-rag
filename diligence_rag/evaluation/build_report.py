@@ -10,6 +10,9 @@ from ..abstain import risk_coverage
 from ..router import Point
 from . import run
 from .report import md_table, pareto_chart, retrieval_chart, risk_coverage_chart
+from .stats import ci_table, paired_bootstrap
+
+REFERENCE = "hybrid_rerank"  # strongest unverified pipeline: the bar verification has to clear
 
 
 def _load(name: str):
@@ -54,7 +57,11 @@ def _e2e_section(out: Path) -> list[str]:
              md_table(run.summarize(rows), cols), "",
              "After calibrated abstention (out-of-fold decisions, so no question is judged by a policy fit on it):",
              "", md_table(run.summarize(calibrated), cols), "",
-             "USD columns appear only when `PRICE_<model>` is set in `.env`; prices are never guessed.", ""]
+             "USD columns appear only when `PRICE_<model>` is set in `.env`; prices are never guessed.", "",
+             "### How much of this is noise?", "",
+             "Paired bootstrap over questions (1,000 resamples, every pipeline scored on the same resample), "
+             "calibrated decisions. `*` marks a difference whose 95% interval excludes zero.", "",
+             ci_table(paired_bootstrap(calibrated, REFERENCE), REFERENCE), ""]
     pts = [Point(r["config"], r["tokens_per_q"], r["utility_per_q"]) for r in run.summarize(calibrated)]
     pareto_chart(pts, out / "pareto.png", "Cost vs utility: the Pareto frontier")
     lines += ["![pareto](pareto.png)", ""]

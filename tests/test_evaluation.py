@@ -46,6 +46,18 @@ def test_unanswerable_items_are_really_absent(corpus):
     assert all(i.expect == "abstain" for i in items)
 
 
+def test_false_premise_items_name_a_line_absent_from_that_filing(corpus):
+    index = corpus["index"]
+    tickers = sorted(index.companies())
+    premises = {tickers[0]: ("theme parks", ("theme park",)), tickers[-1]: ("widget", ("widget",))}
+    items = golden.false_premise_items(index, random.Random(0), premises)
+    assert items and len({i.ticker for i in items}) == len(items)  # one per company
+    for it in items:
+        text = " ".join(c.text.lower() for c in index.chunks if c.ticker == it.ticker and c.fiscal_year == it.year)
+        assert it.expect == "abstain" and it.meta["kind"] == "false_premise"
+        assert not any(k in text for k in it.meta["keywords"])
+
+
 def test_narrative_items_reject_invented_evidence(corpus):
     def qgen(prompt, system):
         assert system == SYSTEM_QGEN
@@ -199,3 +211,20 @@ def test_md_table_drops_all_missing_columns_and_formats_by_magnitude():
     out = md_table(rows, ["config", "usd", "lat", "tok", "acc"])
     assert "usd" not in out
     assert "| a | 16.0 | 2,606 | 0.500 |" in out
+
+
+def test_paired_bootstrap_brackets_point_estimates_and_flags_clear_gaps():
+    from diligence_rag.evaluation.stats import ci_table, paired_bootstrap
+
+    def row(cfg, i, ok):
+        return {"config": cfg, "id": f"q{i}", "expect": "answer", "answered": True, "correct_if_answered": ok,
+                "faithfulness": 1.0, "cost_usd": None, "tokens_in": 1, "tokens_out": 1, "latency_s": 1.0}
+
+    rows = [row("naive", i, i % 2 == 0) for i in range(40)] + [row("hybrid_rerank", i, True) for i in range(40)]
+    boot = {b["config"]: b for b in paired_bootstrap(rows, "hybrid_rerank", n_boot=200)}
+    lo, hi = boot["naive"]["utility_per_q_ci"]
+    assert lo <= boot["naive"]["utility_per_q"] <= hi
+    assert boot["hybrid_rerank"]["utility_per_q_diff_ci"] == (0.0, 0.0)
+    assert boot["naive"]["utility_per_q_diff_ci"][1] < 0  # half wrong at -3 is clearly worse
+    table = ci_table(list(boot.values()), "hybrid_rerank")
+    assert "| naive |" in table and "*" in table and "reference" in table
