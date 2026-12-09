@@ -1,0 +1,321 @@
+{
+  "synthetic": [
+    {
+      "ticker": "AAPL",
+      "year": 2026,
+      "paragraphs": 111,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 0.6666666666666666
+    },
+    {
+      "ticker": "AMZN",
+      "year": 2025,
+      "paragraphs": 88,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "BA",
+      "year": 2025,
+      "paragraphs": 79,
+      "new_precision": 0.75,
+      "new_recall": 1.0,
+      "removed_precision": 0.75,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 0.5
+    },
+    {
+      "ticker": "CAT",
+      "year": 2025,
+      "paragraphs": 79,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "DIS",
+      "year": 2026,
+      "paragraphs": 74,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "JNJ",
+      "year": 2025,
+      "paragraphs": 67,
+      "new_precision": 0.75,
+      "new_recall": 1.0,
+      "removed_precision": 0.75,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 0.75
+    },
+    {
+      "ticker": "JPM",
+      "year": 2025,
+      "paragraphs": 311,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "KO",
+      "year": 2025,
+      "paragraphs": 92,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "MSFT",
+      "year": 2026,
+      "paragraphs": 95,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "NKE",
+      "year": 2026,
+      "paragraphs": 117,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "NVDA",
+      "year": 2026,
+      "paragraphs": 176,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "PFE",
+      "year": 2025,
+      "paragraphs": 82,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "TSLA",
+      "year": 2025,
+      "paragraphs": 109,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 0.6666666666666666
+    },
+    {
+      "ticker": "WMT",
+      "year": 2026,
+      "paragraphs": 110,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    },
+    {
+      "ticker": "XOM",
+      "year": 2025,
+      "paragraphs": 37,
+      "new_precision": 1.0,
+      "new_recall": 1.0,
+      "removed_precision": 1.0,
+      "removed_recall": 1.0,
+      "modified_precision": 1.0,
+      "modified_recall": 1.0
+    }
+  ],
+  "real": [
+    {
+      "ticker": "AAPL",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 111,
+      "unchanged": 49,
+      "modified": 39,
+      "new": 23,
+      "removed": 9
+    },
+    {
+      "ticker": "AMZN",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 88,
+      "unchanged": 68,
+      "modified": 16,
+      "new": 4,
+      "removed": 4
+    },
+    {
+      "ticker": "BA",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 79,
+      "unchanged": 44,
+      "modified": 29,
+      "new": 6,
+      "removed": 10
+    },
+    {
+      "ticker": "CAT",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 79,
+      "unchanged": 76,
+      "modified": 3,
+      "new": 0,
+      "removed": 3
+    },
+    {
+      "ticker": "DIS",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 74,
+      "unchanged": 34,
+      "modified": 30,
+      "new": 10,
+      "removed": 12
+    },
+    {
+      "ticker": "JNJ",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 67,
+      "unchanged": 57,
+      "modified": 5,
+      "new": 5,
+      "removed": 1
+    },
+    {
+      "ticker": "JPM",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 311,
+      "unchanged": 71,
+      "modified": 167,
+      "new": 73,
+      "removed": 115
+    },
+    {
+      "ticker": "KO",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 92,
+      "unchanged": 69,
+      "modified": 16,
+      "new": 7,
+      "removed": 11
+    },
+    {
+      "ticker": "MSFT",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 95,
+      "unchanged": 49,
+      "modified": 27,
+      "new": 19,
+      "removed": 3
+    },
+    {
+      "ticker": "NKE",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 117,
+      "unchanged": 76,
+      "modified": 33,
+      "new": 8,
+      "removed": 12
+    },
+    {
+      "ticker": "NVDA",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 176,
+      "unchanged": 109,
+      "modified": 34,
+      "new": 33,
+      "removed": 20
+    },
+    {
+      "ticker": "PFE",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 82,
+      "unchanged": 47,
+      "modified": 25,
+      "new": 10,
+      "removed": 4
+    },
+    {
+      "ticker": "TSLA",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 109,
+      "unchanged": 69,
+      "modified": 28,
+      "new": 12,
+      "removed": 10
+    },
+    {
+      "ticker": "WMT",
+      "from": 2025,
+      "to": 2026,
+      "paragraphs_to": 110,
+      "unchanged": 60,
+      "modified": 39,
+      "new": 11,
+      "removed": 17
+    },
+    {
+      "ticker": "XOM",
+      "from": 2024,
+      "to": 2025,
+      "paragraphs_to": 37,
+      "unchanged": 28,
+      "modified": 9,
+      "new": 0,
+      "removed": 2
+    }
+  ]
+}

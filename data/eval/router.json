@@ -1,0 +1,8 @@
+{
+  "table": {
+    "narrative": "hybrid_rerank",
+    "numeric": "naive",
+    "temporal": "hybrid_rerank"
+  },
+  "default": "verified"
+}

@@ -1,0 +1,87 @@
+{
+  "calibration": {
+    "verified": {
+      "n": 129,
+      "threshold": 0.8418969756565942,
+      "aurc_in_sample": 0.17712693872701074
+    },
+    "verified_large": {
+      "n": 129,
+      "threshold": 0.8178096074896334,
+      "aurc_in_sample": 0.19115165678310048
+    }
+  },
+  "router": {
+    "narrative": "hybrid_rerank",
+    "numeric": "naive",
+    "temporal": "hybrid_rerank"
+  },
+  "points": {
+    "narrative": [
+      {
+        "config": "hybrid_rerank",
+        "cost": 2524.1666666666665,
+        "utility": 0.4166666666666667
+      },
+      {
+        "config": "naive",
+        "cost": 2557.25,
+        "utility": 0.05555555555555555
+      },
+      {
+        "config": "verified",
+        "cost": 4190.722222222223,
+        "utility": 0.2777777777777778
+      },
+      {
+        "config": "verified_large",
+        "cost": 8394.416666666666,
+        "utility": 0.3055555555555556
+      }
+    ],
+    "numeric": [
+      {
+        "config": "hybrid_rerank",
+        "cost": 2676.7741935483873,
+        "utility": 0.5161290322580645
+      },
+      {
+        "config": "naive",
+        "cost": 2650.0752688172042,
+        "utility": 0.5806451612903226
+      },
+      {
+        "config": "verified",
+        "cost": 4709.881720430108,
+        "utility": 0.5161290322580645
+      },
+      {
+        "config": "verified_large",
+        "cost": 7148.8279569892475,
+        "utility": 0.43010752688172044
+      }
+    ],
+    "temporal": [
+      {
+        "config": "hybrid_rerank",
+        "cost": 2068.5,
+        "utility": 1.0
+      },
+      {
+        "config": "naive",
+        "cost": 2367.5,
+        "utility": 0.5
+      },
+      {
+        "config": "verified",
+        "cost": 4553.0,
+        "utility": 1.0
+      },
+      {
+        "config": "verified_large",
+        "cost": 13126.5,
+        "utility": 1.0
+      }
+    ]
+  }
+}

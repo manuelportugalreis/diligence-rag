@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+data/raw/
+data/facts/
+data/index/
+data/cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# local run logs and scratch
+*.log
+.ruff_cache/
+data/eval/golden.v1.jsonl
+data/eval/prev*/
