@@ -1,6 +1,6 @@
 # DiligenceRAG evaluation report
 
-Generated 2026-12-09. Small model: `gemini-3.5-flash-lite`, large model (also judge/auditor): `gemma-4-26b-a4b-it`.
+Generated 2026-12-10. Small model: `gemini-3.5-flash-lite`, large model (also judge/auditor): `gemma-4-26b-a4b-it`.
 
 ## Golden set
 
@@ -8,7 +8,7 @@ Generated 2026-12-09. Small model: `gemini-3.5-flash-lite`, large model (also ju
 |---|---|---|
 | narrative | llm | 30 |
 | numeric | xbrl | 83 |
-| unanswerable | template | 18 |
+| unanswerable | template | 30 |
 
 ## Retrieval ablation (no LLM involved)
 
@@ -59,21 +59,32 @@ Before calibration (default gate: answer if at least half the claims verify):
 
 | config | n | accuracy_answerable | abstain_rate_unanswerable | wrong_answer_rate | selective_accuracy | faithfulness | utility_per_q | tokens_per_q | latency_p50_s |
 |---|---|---|---|---|---|---|---|---|---|
-| naive | 131 | 0.611 | 1.000 | 0.031 | 0.945 | 0.898 | 0.435 | 2,620 | 1.224 |
-| hybrid_rerank | 131 | 0.735 | 1.000 | 0.046 | 0.933 | 0.865 | 0.496 | 2,626 | 10.2 |
-| verified | 131 | 0.681 | 1.000 | 0.053 | 0.917 | 0.886 | 0.427 | 4,565 | 15.7 |
-| verified_large | 131 | 0.664 | 1.000 | 0.053 | 0.915 | 0.988 | 0.412 | 7,582 | 38.4 |
+| naive | 143 | 0.611 | 1.000 | 0.028 | 0.945 | 0.898 | 0.399 | 2,622 | 1.109 |
+| hybrid_rerank | 143 | 0.735 | 1.000 | 0.042 | 0.933 | 0.865 | 0.455 | 2,640 | 10.2 |
+| verified | 143 | 0.681 | 1.000 | 0.049 | 0.917 | 0.886 | 0.392 | 4,417 | 14.8 |
+| verified_large | 143 | 0.664 | 1.000 | 0.049 | 0.915 | 0.988 | 0.378 | 7,208 | 35.7 |
 
 After calibrated abstention (out-of-fold decisions, so no question is judged by a policy fit on it):
 
 | config | n | accuracy_answerable | abstain_rate_unanswerable | wrong_answer_rate | selective_accuracy | faithfulness | utility_per_q | tokens_per_q | latency_p50_s |
 |---|---|---|---|---|---|---|---|---|---|
-| naive | 131 | 0.611 | 1.000 | 0.031 | 0.945 | 0.898 | 0.435 | 2,620 | 1.224 |
-| hybrid_rerank | 131 | 0.735 | 1.000 | 0.046 | 0.933 | 0.865 | 0.496 | 2,626 | 10.2 |
-| verified | 131 | 0.664 | 1.000 | 0.038 | 0.938 | 0.880 | 0.458 | 4,565 | 15.7 |
-| verified_large | 131 | 0.655 | 1.000 | 0.053 | 0.914 | 0.988 | 0.405 | 7,582 | 38.4 |
+| naive | 143 | 0.611 | 1.000 | 0.028 | 0.945 | 0.898 | 0.399 | 2,622 | 1.109 |
+| hybrid_rerank | 143 | 0.735 | 1.000 | 0.042 | 0.933 | 0.865 | 0.455 | 2,640 | 10.2 |
+| verified | 143 | 0.673 | 1.000 | 0.042 | 0.927 | 0.883 | 0.406 | 4,417 | 14.8 |
+| verified_large | 143 | 0.655 | 1.000 | 0.049 | 0.914 | 0.988 | 0.371 | 7,208 | 35.7 |
 
 USD columns appear only when `PRICE_<model>` is set in `.env`; prices are never guessed.
+
+### How much of this is noise?
+
+Paired bootstrap over questions (1,000 resamples, every pipeline scored on the same resample), calibrated decisions. `*` marks a difference whose 95% interval excludes zero.
+
+| config | utility / q [95% CI] | Δ utility vs hybrid_rerank [95% CI] | wrong-answer rate [95% CI] | faithfulness [95% CI] | Δ faithfulness vs hybrid_rerank [95% CI] |
+|---|---|---|---|---|---|
+| naive | 0.399 [0.266, 0.510] | [-0.210, +0.091] | 2.8% [0.7%, 5.6%] | 89.8% [82.5%, 95.5%] | [-0.046, +0.108] |
+| hybrid_rerank | 0.455 [0.308, 0.581] | reference | 4.2% [1.4%, 7.7%] | 86.5% [79.2%, 92.8%] | reference |
+| verified | 0.406 [0.252, 0.539] | [-0.126, +0.021] | 4.2% [1.4%, 7.7%] | 88.3% [81.1%, 94.7%] | [-0.045, +0.083] |
+| verified_large | 0.371 [0.210, 0.503] | [-0.224, +0.042] | 4.9% [1.4%, 9.1%] | 98.8% [95.6%, 100.0%] | [+0.060, +0.189] * |
 
 ![pareto](pareto.png)
 
@@ -90,14 +101,14 @@ USD columns appear only when `PRICE_<model>` is set in `.env`; prices are never 
   },
   "calibration": {
     "verified": {
-      "n": 129,
-      "threshold": 0.8418969756565942,
-      "aurc_in_sample": 0.17712693872701074
+      "n": 141,
+      "threshold": 0.8347785599506328,
+      "aurc_in_sample": 0.20046115418535232
     },
     "verified_large": {
-      "n": 129,
-      "threshold": 0.8178096074896334,
-      "aurc_in_sample": 0.19115165678310048
+      "n": 141,
+      "threshold": 0.7562139347580155,
+      "aurc_in_sample": 0.21410934864542283
     }
   }
 }

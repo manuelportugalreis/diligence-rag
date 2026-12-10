@@ -2,7 +2,7 @@
 
 **Due-diligence Q&A over SEC 10-K filings that checks its own work: every claim is tied to a verbatim quote, every figure is cross-checked against the source, and the system says "I don't know" when the evidence is thin.**
 
-> On 131 questions with ground truth from the companies' own XBRL data: **73.5% accuracy at a 4.6% wrong-answer rate** for the best pipeline, and with claim verification **98.8% of the claims shown trace to a verbatim quote with matching figures**. [Results](#results) · [full report](reports/EVAL_REPORT.md)
+> On 143 questions with ground truth from the companies' own XBRL data: **73.5% accuracy at a 4.2% wrong-answer rate** for the best pipeline, abstention on all 30 unanswerable questions (including 12 false-premise traps), and with claim verification **98.8% of the claims shown trace to a verbatim quote with matching figures**, the one gap between pipelines that holds up under a paired bootstrap. [Results](#results) · [full report](reports/EVAL_REPORT.md)
 
 ## The business problem
 
@@ -43,30 +43,30 @@ flowchart LR
 
 ## Results
 
-131 questions over 15 companies × 3 fiscal years (83 numeric with XBRL ground truth, 30 narrative, 18 verified-unanswerable). Small model `gemini-3.5-flash-lite`; large model and independent judge/auditor `gemma-4-26b-a4b-it` (open weights, different family from the generator). Calibrated rows use out-of-fold decisions only.
+143 questions over 15 companies × 3 fiscal years: 83 numeric with XBRL ground truth, 30 narrative, and 30 unanswerable (out-of-corpus years and companies, details verified absent, and 12 **false-premise** questions about a business line the company plausibly could have but does not report, such as Nike golf equipment or Pfizer animal health). Small model `gemini-3.5-flash-lite`; large model and independent judge/auditor `gemma-4-26b-a4b-it` (open weights, different family from the generator). Calibrated rows use out-of-fold decisions only.
 
 | pipeline | accuracy (answerable) | wrong-answer rate | faithfulness | utility / q | tokens / q | latency p50 |
 |---|---|---|---|---|---|---|
-| naive (fixed chunks, dense, k=5) | 61.1% | **3.1%** | 89.8% | 0.435 | 2.6k | 1.2 s |
-| hybrid + rerank + scope filter | **73.5%** | 4.6% | 86.5% | **0.496** | 2.6k | 10.2 s |
-| + claim verification, calibrated | 66.4% | 3.8% | 88.0% | 0.458 | 4.6k | 15.7 s |
-| + verification by the large model, calibrated | 65.5% | 5.3% | **98.8%** | 0.405 | 7.6k | 38.4 s |
+| naive (fixed chunks, dense, k=5) | 61.1% | **2.8%** | 89.8% | 0.399 | 2.6k | 1.1 s |
+| hybrid + rerank + scope filter | **73.5%** | 4.2% | 86.5% | **0.455** | 2.6k | 10.2 s |
+| + claim verification, calibrated | 67.3% | 4.2% | 88.3% | 0.406 | 4.4k | 14.8 s |
+| + verification by the large model, calibrated | 65.5% | 4.9% | **98.8%** | 0.371 | 7.2k | 35.7 s |
 
 What the numbers say:
 
 - **Scope filtering is the biggest retrieval lever**: evidence in the top 5 goes from 29% (BM25 on fixed chunks) to **77%** (section chunks with context headers, hybrid, rerank, company/year filter); without the filter the best configuration reaches 66%.
-- **Verification buys traceability, not accuracy.** With the large auditor, 98.8% of the claims a user sees trace to a verbatim quote with matching figures, against 86.5% for the strongest unverified pipeline. On this question set that costs ~3× the tokens and does not raise utility, so the learned router sends numeric questions to `naive` and narrative ones to `hybrid_rerank`, and keeps verification for when an audit trail is the requirement.
-- **Unanswerable questions**: every pipeline abstained on all 18. They are verified-absent but evidently easy; harder near-miss questions are the next thing to add (see Limitations).
+- **Verification buys traceability, not accuracy.** With the large auditor, 98.8% of the claims a user sees trace to a verbatim quote with matching figures, against 86.5% for the strongest unverified pipeline: +6.0 to +18.9 points in a paired bootstrap, the only difference between pipelines whose interval excludes zero. On this question set it costs ~3× the tokens and does not raise utility (every utility gap is within noise), so the learned router sends numeric questions to `naive` and narrative ones to `hybrid_rerank`, and keeps verification for when an audit trail is the requirement.
+- **Unanswerable questions**: every pipeline abstained on all 30, including the 12 false-premise traps where retrieval does return revenue passages a careless model could quote. Abstention held on every one; a harder test would need premises closer to what the filing does say (see Limitations).
 - **Temporal diff** on synthetic edits with known ground truth: new / removed paragraphs at 96.7% precision and 100% recall, modified paragraphs at 100% precision and 90.6% recall.
 
-Two fixes came out of reading the errors rather than the averages; both are covered by regression tests and reported with before/after numbers:
+Two fixes came out of reading the errors rather than the averages (measured on the first 131 questions); both are covered by regression tests and reported with before/after numbers:
 
 | fix | found by | effect |
 |---|---|---|
 | The auditor rejected correct claims (`"S3"` source labels, bare table-cell quotes, `[...]` elisions) | Tracing every question the unverified pipeline got right and the verified one abstained on | `verified` accuracy 54.9% → 64.6% before calibration; faithfulness numbers of every pipeline now measured with the fixed auditor |
 | "Net income" answered with the consolidated line (incl. noncontrolling interests) | 27 of 32 wrong numeric answers were this one definitional mismatch, each figure verbatim in the filing | One analyst convention added to the prompt for net-income questions (EPS line). Wrong net-income answers across the four pipelines 27 → 6. Added after error analysis on this same set, so read it as a fixed bug, not as held-out performance |
 
-Full report with every ablation row, the Pareto frontier and the risk-coverage curve: [`reports/EVAL_REPORT.md`](reports/EVAL_REPORT.md) (regenerate with `python -m diligence_rag report`).
+Full report with every ablation row, bootstrap confidence intervals, the Pareto frontier and the risk-coverage curve: [`reports/EVAL_REPORT.md`](reports/EVAL_REPORT.md) (regenerate with `python -m diligence_rag report`).
 
 <p align="center"><img src="reports/pareto.png" width="48%"> <img src="reports/risk_coverage.png" width="48%"></p>
 
@@ -130,7 +130,7 @@ Synthetic tests passed long before the real corpus did. Running on actual EDGAR 
 
 - Financial statement tables (Item 8) are not indexed; figures only stated there are out of scope (and excluded from the golden set rather than counted as failures).
 - Narrative grading relies on an LLM judge; spot-check `data/eval/results.jsonl`.
-- 131 questions and one run per pipeline: differences of a few points between pipelines are within noise (one question is 0.8 points of accuracy). The ordering on faithfulness and wrong-answer rate is the robust part.
-- The 18 unanswerable questions turned out easy (every pipeline abstained on all of them); near-miss questions, such as a figure for a year the filing does not cover, would test abstention harder.
+- 143 questions and one run per pipeline: the report's paired bootstrap shows every utility gap between pipelines is within noise; only the faithfulness gain of large-model verification is clearly real.
+- Unanswerable questions, false premises included, turned out easy for every pipeline; premises that partially match the filing (a segment that exists but for a different year, a metric reported only as a range) would test abstention harder.
 - Section splitting uses "Item N." headings plus a heading-based fallback for a cross-referenced MD&A; other non-standard layouts fall back to the whole document.
 - The SEC data is public; nothing here is investment advice.
